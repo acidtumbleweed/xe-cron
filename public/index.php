@@ -7,7 +7,7 @@
  *   GET  /api/state           projects (dev = xe-developer's, live = added folders), their jobs, the clock
  *   GET  /api/runs?path=&job= a job's recent runs; GET /api/runs/{id} one run with its output
  *   POST /api/run {path, job}, /api/runs/{id}/stop, /api/approve {path, hash}, /api/revoke {path},
- *        /api/auto {path, on}, /api/folders {path}, /api/folders/remove {path}, /api/settings {paused?, php?}
+ *        /api/auto {path, on}, /api/folders {path}, /api/folders/remove {path}, /api/settings {paused?, php?, autostart?}
  *   POSTs need header X-Xe-Cron: 1 (a page elsewhere can't send it without asking first).
  * Outside phpxe-desktop: XECRON_DATA = the data folder, XECRON_XEDEV = xe-developer's database.
  */
@@ -19,6 +19,11 @@ use XeCron\Runner;
 use XeCron\Ticker;
 use Acidtumbleweed\Phpxe\Assembly\AssemblyLoader;
 use Acidtumbleweed\Phpxe\Assembly\Pipeline\Import\PhpImporter;
+
+// Under php -S (working on the page), files in public/ are served as they are.
+if (PHP_SAPI === 'cli-server' && preg_match('~^/[\w./-]+\.(css|js|png)$~', (string)parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), $f)
+    && !str_contains($f[0], '..') && is_file(__DIR__ . $f[0]))
+    return false;
 
 require __DIR__ . '/../vendor/autoload.php';
 
@@ -44,7 +49,8 @@ $runner = new Runner($db, $projects, $dataDir);
 /** Starts the minute clock unless it runs; it lives as long as this server (our parent: php -S). */
 $startClock = function () use ($dataDir) {
     if (!Ticker::Running($dataDir))
-        Runner::Background('loop', [$dataDir, (string)(function_exists('posix_getppid') ? posix_getppid() : 0)]);
+        // The server's own process: with PHP_CLI_SERVER_WORKERS the workers' parent, else this process.
+        Runner::Background('loop', [$dataDir, (string)((int)getenv('PHP_CLI_SERVER_WORKERS') > 1 && function_exists('posix_getppid') ? posix_getppid() : getmypid())]);
 };
 
 $tray = function () use ($desktop, $db, $projects) {
@@ -105,6 +111,8 @@ if (str_starts_with($path, '/api/'))
                 case $path === '/api/settings':
                     if (array_key_exists('paused', $in))
                         $db->Set('paused', (bool)$in['paused']);
+                    if (array_key_exists('autostart', $in) && $desktop)
+                        Desktop::Autostart((bool)$in['autostart']);
                     if (array_key_exists('php', $in))
                     {
                         $php = trim((string)$in['php']);
@@ -124,7 +132,10 @@ if (str_starts_with($path, '/api/'))
                     $runner->Sweep();
                     $all = $projects->All();
                     $startClock();
-                    json_out(['projects' => $all, 'paused' => (bool)$db->Get('paused', false), 'clock' => Ticker::Running($dataDir),
+                    $auto = null;
+                    if ($desktop)
+                        try { $auto = Desktop::Autostart(); } catch (\Throwable) { }
+                    json_out(['projects' => $all, 'autostart' => $auto, 'home' => rtrim((string)getenv('HOME'), '/'), 'paused' => (bool)$db->Get('paused', false), 'clock' => Ticker::Running($dataDir),
                         'ticked_at' => $db->Get('ticked_at'), 'php' => $runner->Php(), 'php_setting' => (string)$db->Get('php', ''),
                         'xedev' => is_file(Projects::XeDeveloperDb()), 'desktop' => $desktop]);
                 case $path === '/api/runs':

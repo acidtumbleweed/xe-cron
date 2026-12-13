@@ -19,7 +19,11 @@ final class Runner
 
     public static function Alive(int $pid): bool
     {
-        return $pid > 0 && is_dir("/proc/$pid");
+        if ($pid <= 0)
+            return false;
+        // PHP caches stat results: without this a loop never sees a process end.
+        clearstatcache(true, "/proc/$pid");
+        return is_dir("/proc/$pid");
     }
 
     /** The PHP projects' "php" means. */
@@ -64,6 +68,14 @@ final class Runner
     {
         $worker = dirname(__DIR__) . '/bin/worker.php';
         $argv = [PHP_BINARY, '-r', 'require $argv[1];', '--', $worker, $what, ...$args];
+        // Close every descriptor past stderr first: the web server's listening socket would otherwise live on in the
+        // worker (and the job), keeping the app's port taken after the app quits. A fixed script; arguments go as "$@".
+        foreach (['/bin/bash', '/usr/bin/bash'] as $bash)
+            if (is_executable($bash))
+            {
+                $argv = [$bash, '-c', 'for f in /proc/$$/fd/*; do n=${f##*/}; [ "$n" -gt 2 ] 2>/dev/null && eval "exec $n>&-"; done; exec "$@"', 'xe-cron', ...$argv];
+                break;
+            }
         if (is_executable('/usr/bin/setsid'))
             $argv = ['/usr/bin/setsid', ...$argv];
         $p = @proc_open($argv, [0 => ['file', '/dev/null', 'r'], 1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);

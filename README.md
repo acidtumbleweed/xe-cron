@@ -1,5 +1,7 @@
 # xe-cron
 
+![xe-cron](docs/screenshots/jobs.png)
+
 A [phpxe-desktop](https://github.com/acidtumbleweed/phpxe-desktop) app that runs the scheduled jobs of the apps and
 sites you work on while your computer is on — or when you click **Run now**.
 
@@ -8,6 +10,7 @@ sites you work on while your computer is on — or when you click **Run now**.
 - Nothing runs until you approve a project's jobs. If its commands or schedules change, xe-cron asks again.
 - Each run keeps its output and exit code (the last 50 per job). Jobs over their timeout are stopped.
 - **Pause all** stops every schedule. **Run on schedule** switches one project's schedule off, and its jobs still run by hand.
+- **Start when I sign in** (Settings, or when you approve your first project) keeps the jobs running whenever the computer is on: xe-cron sits in the tray. Off by default.
 - The tray shows how many jobs there are and lights up when one failed.
 
 ## xe-cron.json

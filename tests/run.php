@@ -199,6 +199,12 @@ test('the router: state, POSTs need the header, run by hand', function () use ($
         proc_terminate($srv);
         proc_close($srv);
     }
+    // The clock and runs it started must not keep the server's port (they'd block the app's next start).
+    usleep(300_000);
+    $sock = @stream_socket_server("tcp://127.0.0.1:$port", $no, $err);
+    check($sock !== false, "port still taken: $err");
+    fclose($sock);
+    waitFor(fn() => !XeCron\Ticker::Running($data), 5);
 });
 
 echo "\n$passed passed, $failed failed\n";

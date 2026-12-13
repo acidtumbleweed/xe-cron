@@ -81,3 +81,10 @@ dialog input[type=text] { width: 100%; }
 .runs { display: flex; gap: 4px; flex-wrap: wrap; }
 .runs button.sel { border-color: var(--accent); }
 @media (max-width: 640px) { .jobs td.cmd { display: none; } }
+.app { display: flex; flex-direction: column; min-height: 100%; }
+.top { display: flex; align-items: center; gap: 14px 18px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.tools { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.main { padding: 18px 16px; }
+.jobs td.when, .jobs td.last { white-space: nowrap; }
+.label { display: inline-flex; gap: 6px; align-items: center; }
