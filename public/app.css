@@ -1,0 +1,83 @@
+/* xe-cron: dark or light with the computer. */
+
+:root {
+  --bg: #15171b;
+  --panel: #1e2126;
+  --raise: #272b31;
+  --line: #343941;
+  --text: #e8e9eb;
+  --muted: #9ba1aa;
+  --accent: #5fb3ff;
+  --accent-text: #04213a;
+  --good: #5fcf8a;
+  --warn: #e3b341;
+  --bad: #ff8070;
+  --tile: #1f2228;
+  --mono: ui-monospace, "SFMono-Regular", "DejaVu Sans Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #eef0f4; --panel: #ffffff; --raise: #f0f1f5; --line: #d6dae0; --text: #1c1f24; --muted: #5d6570;
+    --accent: #1f6fc4; --accent-text: #ffffff; --good: #1d8a4a; --warn: #9a6700; --bad: #c5392a; --tile: #ffffff;
+    color-scheme: light;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Ubuntu, Cantarell, sans-serif; }
+h1, h2, h3 { margin: 0; font-weight: 600; }
+a { color: var(--accent); }
+code { font-family: var(--mono); font-size: 12.5px; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.bad-text { color: var(--bad); }
+
+button, input, select {
+  font: inherit; color: var(--text); background: var(--raise); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px;
+}
+button { cursor: pointer; white-space: nowrap; }
+button:hover:not(:disabled) { border-color: var(--muted); }
+button:disabled { opacity: 0.45; cursor: default; }
+button.primary, button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+button.danger { color: var(--bad); }
+button.small { padding: 3px 9px; font-size: 12.5px; }
+input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.app { display: flex; flex-direction: column; height: 100%; }
+.top { display: flex; align-items: center; gap: 18px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.clock { font-size: 12px; color: var(--muted); }
+.clock.on::before { content: "● "; color: var(--good); }
+.clock.off::before { content: "● "; color: var(--warn); }
+.main { max-width: 1000px; width: 100%; margin: 0 auto; }
+section { margin-bottom: 22px; }
+section > h2 { font-size: 15px; margin-bottom: 8px; text-transform: none; }
+.project { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
+.project-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; flex-wrap: wrap; }
+.project-head h3 { font-size: 15px; }
+.project-head .path { font-family: var(--mono); font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; flex: 1 1 200px; }
+.project-head .acts { display: flex; gap: 6px; align-items: center; }
+.note { padding: 8px 14px; background: var(--raise); border-top: 1px solid var(--line); font-size: 13px; }
+.note.warn { color: var(--warn); }
+.note.bad { color: var(--bad); }
+.jobs { width: 100%; border-collapse: collapse; }
+.jobs td { padding: 8px 14px; border-top: 1px solid var(--line); vertical-align: middle; }
+.jobs td.cmd { font-family: var(--mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.jobs td.btns { text-align: right; white-space: nowrap; }
+.state { font-size: 12.5px; }
+.state.ok::before { content: "✓ "; color: var(--good); }
+.state.fail { color: var(--bad); }
+.state.run { color: var(--accent); }
+.switch { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
+.empty { text-align: center; padding: 50px 20px; }
+dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; width: min(760px, 94vw); padding: 0; }
+dialog::backdrop { background: rgb(0 0 0 / 50%); }
+dialog form { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+dialog pre { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; max-height: 55vh; overflow: auto; font: 12px/1.45 var(--mono); white-space: pre-wrap; margin: 0; }
+dialog .row { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+dialog input[type=text] { width: 100%; }
+.runs { display: flex; gap: 4px; flex-wrap: wrap; }
+.runs button.sel { border-color: var(--accent); }
+@media (max-width: 640px) { .jobs td.cmd { display: none; } }

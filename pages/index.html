@@ -1,0 +1,29 @@
+<layout title="xe-cron">
+<div class="app">
+    <header class="top">
+        <h1 class="brand"><img src="/icon.png" alt="" width="24" height="24"> xe-cron</h1>
+        <span class="clock" data-clock></span>
+        <div class="tools">
+            <button type="button" data-pause aria-pressed="false">Pause all</button>
+            <button type="button" data-add title="A live copy or another folder with an xe-cron.json">＋ Add a folder</button>
+            <button type="button" data-settings>Settings</button>
+        </div>
+    </header>
+    <main class="main">
+        <section data-group="dev">
+            <h2>Dev <span class="muted small" title="Projects open in xe-developer that have an xe-cron.json">from xe-developer</span></h2>
+            <div data-list></div>
+        </section>
+        <section data-group="live">
+            <h2>Live <span class="muted small" title="Folders you added here">added here</span></h2>
+            <div data-list></div>
+        </section>
+        <div class="empty" data-empty hidden>
+            <h2>No jobs yet</h2>
+            <p class="muted">Projects you open in xe-developer show here once they have an <code>xe-cron.json</code> listing
+                their jobs. Add a live copy or any other folder with <b>＋ Add a folder</b>.</p>
+        </div>
+    </main>
+    <dialog data-dialog><form method="dialog" data-dialog-body></form></dialog>
+</div>
+</layout>

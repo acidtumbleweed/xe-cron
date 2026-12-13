@@ -1,0 +1,42 @@
+{
+    "id": "com.acidtumbleweed.xecron",
+    "name": "xe-cron",
+    "version": "0.1.0",
+    "description": "Runs the scheduled jobs of the apps and sites you work on while your computer is on, or when you ask.",
+    "docroot": "public",
+    "entry": "public/index.php",
+    "start": "/",
+    "php": {
+        "version": ">=8.2",
+        "extensions": ["sqlite3", "json"],
+        "ini": { "memory_limit": "128M" },
+        "workers": 4
+    },
+    "window": {
+        "width": 980,
+        "height": 680,
+        "minWidth": 420,
+        "minHeight": 360,
+        "icon": "icon.png",
+        "background": "#15171b"
+    },
+    "background": {
+        "tray": true,
+        "autostart": true,
+        "onStart": "/start"
+    },
+    "build": {
+        "mode": "bundled",
+        "protect": "pack",
+        "before": ["vendor/bin/phpxe build pages build --config=phpxe.json --format=php"],
+        "exclude": ["*.md", "tests/", "pages/", "composer.lock", "storage/", "dist/", "bin/release.sh", "docs/"]
+    },
+    "dev": {
+        "watch": ["pages", "components", "src", "public"],
+        "run": ["vendor/bin/phpxe build pages build --config=phpxe.json --format=php"]
+    },
+    "install": {
+        "prompt": true,
+        "categories": ["Development", "Utility"]
+    }
+}
