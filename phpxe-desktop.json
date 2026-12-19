@@ -1,7 +1,7 @@
 {
     "id": "com.acidtumbleweed.xecron",
     "name": "xe-cron",
-    "version": "0.1.4",
+    "version": "0.1.5",
     "description": "Runs the scheduled jobs of the apps and sites you work on while your computer is on, or when you ask.",
     "docroot": "public",
     "entry": "public/index.php",
