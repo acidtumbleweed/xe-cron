@@ -26,6 +26,17 @@ final class Runner
         return is_dir("/proc/$pid");
     }
 
+    /**
+     * The process id of the PHP server answering this request. With PHP_CLI_SERVER_WORKERS it forks workers, and the
+     * server itself answers requests too, so this process' parent is the server only when it's the same command.
+     */
+    public static function Server(): int
+    {
+        $parent = preg_match('~^PPid:\s*(\d+)~m', (string)@file_get_contents('/proc/self/status'), $m) ? (int)$m[1] : 0;
+        $mine = (string)@file_get_contents('/proc/self/cmdline');
+        return $mine !== '' && @file_get_contents("/proc/$parent/cmdline") === $mine ? $parent : (int)getmypid();
+    }
+
     /** The PHP projects' "php" means. */
     public function Php(): string
     {

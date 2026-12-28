@@ -207,5 +207,38 @@ test('the router: state, POSTs need the header, run by hand', function () use ($
     waitFor(fn() => !XeCron\Ticker::Running($data), 5);
 });
 
+test('the clock watches the server, whichever of its processes answers', function () use ($tmp) {
+    file_put_contents("$tmp/pid.php", '<?php require ' . var_export(dirname(__DIR__) . '/vendor/autoload.php', true) . '; usleep(20000); echo getmypid(), " ", XeCron\Runner::Server();');
+    foreach ([1, 4] as $workers)
+    {
+        $port = 19000 + getmypid() % 1000 + $workers;
+        $srv = proc_open([PHP_BINARY, '-S', "127.0.0.1:$port", "$tmp/pid.php"], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $p, null, $workers > 1 ? ['PHP_CLI_SERVER_WORKERS' => (string)$workers] : []);
+        try
+        {
+            $pid = proc_get_status($srv)['pid'];
+            waitFor(fn() => @file_get_contents("http://127.0.0.1:$port/") !== false, 5);
+            $by = [];
+            // Requests at the same time, until the server itself and (with workers) one of them have answered.
+            waitFor(function () use (&$by, $port, $pid, $workers) {
+                $open = [];
+                for ($i = 0; $i < 8; $i++)
+                    fwrite($open[] = stream_socket_client("tcp://127.0.0.1:$port"), "GET / HTTP/1.0\r\n\r\n");
+                foreach ($open as $c)
+                {
+                    [$answered, $server] = explode(' ', trim(explode("\r\n\r\n", stream_get_contents($c))[1]));
+                    check((int)$server === $pid, "process $answered took $server for the server $pid");
+                    $by[$answered] = true;
+                }
+                return isset($by[$pid]) && ($workers === 1 || count($by) > 1);
+            });
+        }
+        finally
+        {
+            proc_terminate($srv);
+            proc_close($srv);
+        }
+    }
+});
+
 echo "\n$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

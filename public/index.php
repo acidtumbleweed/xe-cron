@@ -49,8 +49,7 @@ $runner = new Runner($db, $projects, $dataDir);
 /** Starts the minute clock unless it runs; it lives as long as this server (our parent: php -S). */
 $startClock = function () use ($dataDir) {
     if (!Ticker::Running($dataDir))
-        // The server's own process: with PHP_CLI_SERVER_WORKERS the workers' parent, else this process.
-        Runner::Background('loop', [$dataDir, (string)((int)getenv('PHP_CLI_SERVER_WORKERS') > 1 && function_exists('posix_getppid') ? posix_getppid() : getmypid())]);
+        Runner::Background('loop', [$dataDir, (string)Runner::Server()]);
 };
 
 $tray = function () use ($desktop, $db, $projects) {
